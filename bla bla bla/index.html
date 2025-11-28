@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Configuração de Página Interativa</title>
+    <!-- Carrega o Tailwind CSS CDN para estilização rápida e responsiva -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Define a fonte Inter como padrão */
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 0.5s ease; /* Transição suave para a cor de fundo */
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f3f4f6; /* Cor de fundo inicial padrão */
+        }
+        /* Estilos específicos para os botões de cor */
+        .color-option {
+            width: 4rem;
+            height: 4rem;
+            border-radius: 9999px; /* Totalmente arredondado */
+            border: 3px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .color-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+        .color-option.selected {
+            border-color: #1f2937; /* Borda escura para indicar seleção */
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Estilo para a mensagem de feedback */
+        #feedback-message {
+            opacity: 0;
+            transition: opacity 0.3s ease-in-out;
+        }
+        #feedback-message.show {
+            opacity: 1;
+        }
+
+    </style>
+    <script>
+        // Função para mudar a cor de fundo e atualizar a seleção visual
+        function changeBackgroundColor(colorCode, element) {
+            // 1. Mudar a cor de fundo do body
+            document.body.style.backgroundColor = colorCode;
+
+            // 2. Remover a classe 'selected' de todos os botões de cor
+            const buttons = document.querySelectorAll('.color-option');
+            buttons.forEach(btn => btn.classList.remove('selected'));
+
+            // 3. Adicionar a classe 'selected' ao botão clicado
+            element.classList.add('selected');
+
+            // 4. Mostrar feedback temporário
+            const message = document.getElementById('feedback-message');
+            const colorName = element.getAttribute('data-color-name');
+            message.textContent = `Cor de fundo alterada para ${colorName}!`;
+            message.classList.add('show');
+
+            // 5. Esconder o feedback após 3 segundos
+            setTimeout(() => {
+                message.classList.remove('show');
+            }, 3000);
+
+            // Opcional: Logar no console
+            console.log(`Cor alterada para: ${colorName} (${colorCode})`);
+        }
+
+        // Função para exibir os dados preenchidos
+        function showData() {
+            const name = document.getElementById('name-input').value;
+            const date = document.getElementById('date-input').value;
+
+            // Encontra a cor de fundo atual para inclusão no log/feedback
+            const currentColor = document.body.style.backgroundColor || 'Cor Padrão';
+            
+            const results = document.getElementById('result-display');
+            
+            results.innerHTML = `
+                <div class="p-4 bg-gray-100 rounded-lg mt-4 border border-gray-300">
+                    <p class="font-semibold text-gray-800">Dados Coletados:</p>
+                    <p><strong>Nome:</strong> ${name || 'Não preenchido'}</p>
+                    <p><strong>Data:</strong> ${date || 'Não preenchida'}</p>
+                    <p><strong>Cor Atual:</strong> ${currentColor}</p>
+                </div>
+            `;
+        }
+
+        // Função de inicialização
+        window.onload = function() {
+            // Define o botão azul como selecionado por padrão na inicialização
+            const defaultButton = document.querySelector('[data-color-name="Azul"]');
+            if (defaultButton) {
+                changeBackgroundColor('#93c5fd', defaultButton); // Azul Claro Tailwind 300
+            }
+        };
+
+    </script>
+</head>
+<body class="bg-blue-300">
+    <!-- Conteúdo principal centralizado -->
+    <div class="w-full max-w-lg p-8 space-y-8 bg-white rounded-xl shadow-2xl m-4">
+        
+        <h1 class="text-3xl font-bold text-center text-gray-800">Configurações Interativas</h1>
+        
+        <!-- Área de Entradas (Nome e Data) -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold text-gray-700 border-b pb-2">Informações Pessoais</h2>
+            
+            <!-- Campo Nome -->
+            <div>
+                <label for="name-input" class="block text-sm font-medium text-gray-600 mb-1">Seu Nome:</label>
+                <input type="text" id="name-input" placeholder="Digite seu nome completo"
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+            </div>
+            
+            <!-- Campo Data -->
+            <div>
+                <label for="date-input" class="block text-sm font-medium text-gray-600 mb-1">Data:</label>
+                <input type="date" id="date-input" 
+                       class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150">
+            </div>
+            
+            <button onclick="showData()"
+                    class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition duration-200 shadow-md hover:shadow-lg">
+                Exibir Dados Preenchidos
+            </button>
+        </section>
+        
+        <!-- Área de Opções de Cores -->
+        <section class="space-y-4">
+            <h2 class="text-xl font-semibold text-gray-700 border-b pb-2">Selecione uma Cor de Fundo</h2>
+            
+            <div class="flex justify-around items-center space-x-4 p-4 bg-gray-50 rounded-lg shadow-inner">
+                
+                <!-- Opção 1: Azul -->
+                <div class="text-center">
+                    <button class="color-option bg-blue-500" data-color-name="Azul" 
+                            onclick="changeBackgroundColor('#3b82f6', this)">
+                    </button>
+                    <span class="block text-xs mt-1 text-gray-600">Azul</span>
+                </div>
+
+                <!-- Opção 2: Verde -->
+                <div class="text-center">
+                    <button class="color-option bg-green-500" data-color-name="Verde" 
+                            onclick="changeBackgroundColor('#22c55e', this)">
+                    </button>
+                    <span class="block text-xs mt-1 text-gray-600">Verde</span>
+                </div>
+                
+                <!-- Opção 3: Amarelo -->
+                <div class="text-center">
+                    <button class="color-option bg-yellow-400" data-color-name="Amarelo" 
+                            onclick="changeBackgroundColor('#facc15', this)">
+                    </button>
+                    <span class="block text-xs mt-1 text-gray-600">Amarelo</span>
+                </div>
+
+                <!-- Opção 4: Roxo -->
+                <div class="text-center">
+                    <button class="color-option bg-purple-500" data-color-name="Roxo" 
+                            onclick="changeBackgroundColor('#a855f7', this)">
+                    </button>
+                    <span class="block text-xs mt-1 text-gray-600">Roxo</span>
+                </div>
+                
+            </div>
+        </section>
+
+        <!-- Área de Feedback e Resultado -->
+        <div id="feedback-message" class="p-3 text-center text-sm font-medium text-white bg-green-500 rounded-lg shadow-lg">
+            <!-- Mensagem de feedback será inserida aqui pelo JS -->
+        </div>
+
+        <div id="result-display" class="mt-4">
+            <!-- Resultados das entradas serão exibidos aqui -->
+        </div>
+
+    </div>
+</body>
+</html>
